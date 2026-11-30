@@ -397,8 +397,8 @@ VALUES
    '2026-11-09T09:00:00Z', '2026-11-19T16:00:00Z', '2027-05-18T16:00:00Z', 'upcoming', 1),
 
   ('nscale-2026', 'Nscale', 'NSCL', 'USD',
-   'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL at up to $35bn; the share count and price range are not yet set.',
-   'Contracted backlog is put at about $103bn after the Anthropic deal, with a $3.36bn pre-IPO convertible round behind it. Narvik has reported construction delays, and after the November AI selloff The Telegraph reports (10 November) that the company is weighing a delay to 2027; no decision has been announced and the filing stands. The window opens once pricing is scheduled.',
+   'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL at up to $35bn; the amended S-1 of November still sets no share count or price range, and the company now says it can stay private if markets do not improve.',
+   'The amended S-1 reported by Bloomberg on 13 November shows debt of about $5.5bn at 30 September, up from $137m in June, says more financing is needed for 2027 and that there is no assurance the IPO goes ahead. Contracted backlog is put at about $103bn after the Anthropic deal. After the November AI selloff, the Financial Times reports the CEO told staff around 24 November that the company has enough capital to stay private, while still aiming to list as soon as practical; no delay or withdrawal has been announced and the filing stands. The window opens once pricing is scheduled.',
    '$30bn', 3000000, 250, 0.0910, 90,
    NULL, NULL, NULL, 'upcoming', 2),
 
@@ -1081,6 +1081,20 @@ DO $do$ BEGIN
       description = 'Contracted backlog is put at about $103bn after the Anthropic deal, with a $3.36bn pre-IPO convertible round behind it. Narvik has reported construction delays, and after the November AI selloff The Telegraph reports (10 November) that the company is weighing a delay to 2027; no decision has been announced and the filing stands. The window opens once pricing is scheduled.',
       updated_at = now() WHERE slug = 'nscale-2026';
     INSERT INTO data_migrations (name) VALUES ('ipo-real-dates-2026-11-23');
+  END IF;
+END $do$;
+
+-- The offerings, as the public record stood on 30 November 2026. No new listing date has been
+-- set and nothing has been withdrawn. Nscale's amended S-1 (Bloomberg, 13 November) shows
+-- $5.5bn of debt and a 2027 financing need, and the Financial Times reports its CEO told staff
+-- around 24 November that it can stay private; its text changes, its dates stay unset. Once.
+DO $do$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM data_migrations WHERE name = 'ipo-real-dates-2026-11-30') THEN
+    UPDATE ipos SET
+      summary = 'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL at up to $35bn; the amended S-1 of November still sets no share count or price range, and the company now says it can stay private if markets do not improve.',
+      description = 'The amended S-1 reported by Bloomberg on 13 November shows debt of about $5.5bn at 30 September, up from $137m in June, says more financing is needed for 2027 and that there is no assurance the IPO goes ahead. Contracted backlog is put at about $103bn after the Anthropic deal. After the November AI selloff, the Financial Times reports the CEO told staff around 24 November that the company has enough capital to stay private, while still aiming to list as soon as practical; no delay or withdrawal has been announced and the filing stands. The window opens once pricing is scheduled.',
+      updated_at = now() WHERE slug = 'nscale-2026';
+    INSERT INTO data_migrations (name) VALUES ('ipo-real-dates-2026-11-30');
   END IF;
 END $do$;
 
