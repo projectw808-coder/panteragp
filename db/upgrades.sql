@@ -397,8 +397,8 @@ VALUES
    '2026-11-09T09:00:00Z', '2026-11-19T16:00:00Z', '2027-05-18T16:00:00Z', 'upcoming', 1),
 
   ('nscale-2026', 'Nscale', 'NSCL', 'USD',
-   'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL at up to $35bn; the amended S-1 of November still sets no share count or price range, and the company now says it can stay private if markets do not improve.',
-   'The amended S-1 reported by Bloomberg on 13 November shows debt of about $5.5bn at 30 September, up from $137m in June, says more financing is needed for 2027 and that there is no assurance the IPO goes ahead. Contracted backlog is put at about $103bn after the Anthropic deal. After the November AI selloff, the Financial Times reports the CEO told staff around 24 November that the company has enough capital to stay private, while still aiming to list as soon as practical; no delay or withdrawal has been announced and the filing stands. The window opens once pricing is scheduled.',
+   'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL, but Bloomberg reported on 3 December that the listing has been pushed into 2027, with the first quarter, likeliest March, now under discussion.',
+   'Investors are reported by Bloomberg to have indicated a valuation of $16-19bn against the more than $30bn management hoped for; the company needs at least $30bn of debt and equity to finish its Monarch campus in West Virginia, and the amended S-1 says more financing is needed for 2027. No new date has been set and the filing has not been withdrawn. The window opens once pricing is scheduled.',
    '$30bn', 3000000, 250, 0.0910, 90,
    NULL, NULL, NULL, 'upcoming', 2),
 
@@ -1187,3 +1187,17 @@ CREATE TABLE IF NOT EXISTS promotion_seen (
   seen_at      timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (promotion_id, client_id)
 );
+
+-- The offerings, as the public record stood on 7 December 2026. No new listing date has been
+-- set and nothing has been withdrawn. Bloomberg reports (3 December) that Nscale has pushed
+-- its New York IPO into 2027, likeliest March, after investors indicated $16-19bn against the
+-- more than $30bn sought; its text changes, its dates stay unset. Once.
+DO $do$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM data_migrations WHERE name = 'ipo-real-dates-2026-12-07') THEN
+    UPDATE ipos SET
+      summary = 'London-founded GPU data-centre operator, flagship campus in Narvik. Filed its S-1 on 18 September 2026 to list on the NYSE as NSCL, but Bloomberg reported on 3 December that the listing has been pushed into 2027, with the first quarter, likeliest March, now under discussion.',
+      description = 'Investors are reported by Bloomberg to have indicated a valuation of $16-19bn against the more than $30bn management hoped for; the company needs at least $30bn of debt and equity to finish its Monarch campus in West Virginia, and the amended S-1 says more financing is needed for 2027. No new date has been set and the filing has not been withdrawn. The window opens once pricing is scheduled.',
+      updated_at = now() WHERE slug = 'nscale-2026';
+    INSERT INTO data_migrations (name) VALUES ('ipo-real-dates-2026-12-07');
+  END IF;
+END $do$;
